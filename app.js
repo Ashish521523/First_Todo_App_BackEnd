@@ -1,28 +1,58 @@
-//external module
-
+// External module
 require("dotenv").config();
 const express = require("express");
-const app = express();
+const cors = require("cors");
 
-//local module (database)
+// Local module (database)
 const user = require("./db/user.js");
 const connectDB = require("./db/config.js");
 
-//middleware
-const cors = require("cors");
-app.use(cors());
+const app = express();
 
+// Connect to MongoDB
+connectDB();
+
+// Middleware
+app.use(cors());
 app.use(express.json());
 
-app.post("/data", async (req, res) => {
-  const userData = new user(req.body);
-  const result = await userData.save();
-  res.send(result);
+// Health check route
+app.get("/", (req, res) => {
+  res.send("Backend is running");
 });
 
+// Create item
+app.post("/data", async (req, res) => {
+  try {
+    const userData = new user(req.body);
+    const result = await userData.save();
+    res.status(201).send(result);
+  } catch (error) {
+    res.status(400).send({ error: error.message });
+  }
+});
+
+// Get all items
 app.get("/data", async (req, res) => {
-  const result = await user.find();
-  res.send(result);
+  try {
+    const result = await user.find();
+    res.send(result);
+  } catch (error) {
+    res.status(500).send({ error: error.message });
+  }
+});
+
+// Delete item by ID
+app.delete("/data/:id", async (req, res) => {
+  try {
+    const deleted = await user.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).send({ message: "Record not found" });
+    }
+    res.send({ message: "Deleted successfully", deleted });
+  } catch (error) {
+    res.status(400).send({ error: error.message });
+  }
 });
 
 const port = process.env.PORT || 4004;
