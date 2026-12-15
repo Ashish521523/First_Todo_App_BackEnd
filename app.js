@@ -1,6 +1,5 @@
 //external module
 
-
 require("dotenv").config();
 const express = require("express");
 const app = express();
@@ -26,7 +25,7 @@ app.get("/data", async (req, res) => {
   res.send(result);
 });
 
-const port = 4004;
+const port = process.env.PORT || 4004;
 
 app.listen(port, () => {
   console.log(`http://localhost:${port}`);
